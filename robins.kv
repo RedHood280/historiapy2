@@ -1,0 +1,294 @@
+#:kivy 1.11.1
+#:import get_color_from_hex kivy.utils.get_color_from_hex
+
+# Definición de la paleta de colores para su reutilización
+#:set jason_red get_color_from_hex('#DC143C')
+#:set jason_black get_color_from_hex('#1a1a1a')
+#:set jason_silver get_color_from_hex('#C0C0C0')
+
+#:set dick_blue get_color_from_hex('#4169E1')
+#:set dick_yellow get_color_from_hex('#FFD700')
+
+#:set tim_gray get_color_from_hex('#2F4F4F')
+#:set tim_red get_color_from_hex('#722F37')
+
+#:set general_black get_color_from_hex('#1a1a1a')
+#:set text_white get_color_from_hex('#FFFFFF')
+#:set text_gray get_color_from_hex('#E8E8E8')
+#:set background_dark_color (.09, .11, .13, 1)
+
+<HoverButton>:
+    font_size: '18sp'
+    size_hint: 1, None
+    height: '48dp'
+    background_normal: ''
+    background_color: 0,0,0,0
+    canvas.before:
+        PushMatrix
+        Scale:
+            origin: self.center
+            x: self.scale
+            y: self.scale
+        Color:
+            rgba: self.background_color if self.background_color else (0,0,0,0)
+        RoundedRectangle:
+            size: self.size
+            pos: self.pos
+            radius: [5]
+    canvas.after:
+        PopMatrix
+
+# Aplicar un fondo oscuro a todas las pantallas
+<Screen>:
+    canvas.before:
+        Color:
+            rgba: background_dark_color
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+<MainMenuScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 50
+        spacing: 20
+        Label:
+            text: 'Robins: A Visual Novel'
+            font_size: '48sp'
+            color: jason_red
+            bold: True
+        BoxLayout:
+            orientation: 'vertical'
+            size_hint_y: None
+            height: self.minimum_height
+            spacing: 15
+            HoverButton:
+                text: 'Nueva Partida'
+                on_press: root.manager.current = 'character_selection'
+                background_color: jason_red
+                color: text_white
+            HoverButton:
+                text: 'Cargar Partida'
+                on_press: app.load_game()
+                background_color: jason_silver
+                color: jason_black
+            HoverButton:
+                text: 'Salir'
+                on_press: app.stop()
+                background_color: jason_black
+                color: text_gray
+
+<CharacterSelectionScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 50
+        spacing: 20
+        Label:
+            text: 'Selecciona tu Personaje'
+            font_size: '36sp'
+            color: text_white
+        GridLayout:
+            cols: 3
+            spacing: 20
+            padding: [0, 20]
+            HoverButton:
+                text: 'Jason Todd'
+                on_press:
+                    app.character = 'jason'
+                    root.manager.current = 'difficulty_selection'
+                background_color: jason_red
+                color: text_white
+            HoverButton:
+                text: 'Dick Grayson'
+                on_press:
+                    app.character = 'dick'
+                    root.manager.current = 'difficulty_selection'
+                background_color: dick_blue
+                color: text_white
+            HoverButton:
+                text: 'Tim Drake'
+                on_press:
+                    app.character = 'tim'
+                    root.manager.current = 'difficulty_selection'
+                background_color: tim_gray
+                color: text_white
+        HoverButton:
+            text: 'Volver'
+            size_hint_x: 0.5
+            pos_hint: {'center_x': 0.5}
+            on_press: root.manager.current = 'main_menu'
+            background_color: general_black
+            color: text_gray
+
+<DifficultySelectionScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 50
+        spacing: 20
+        Label:
+            text: 'Selecciona la Dificultad'
+            font_size: '36sp'
+            color: text_white
+        BoxLayout:
+            orientation: 'vertical'
+            size_hint_y: None
+            height: self.minimum_height
+            spacing: 15
+            HoverButton:
+                text: 'Fácil'
+                on_press:
+                    app.difficulty = 'facil'
+                    root.manager.current = 'game'
+                background_color: tim_gray
+            HoverButton:
+                text: 'Normal'
+                on_press:
+                    app.difficulty = 'normal'
+                    root.manager.current = 'game'
+                background_color: dick_blue
+            HoverButton:
+                text: 'Difícil'
+                on_press:
+                    app.difficulty = 'dificil'
+                    root.manager.current = 'game'
+                background_color: jason_red
+        HoverButton:
+            text: 'Volver'
+            size_hint_x: 0.5
+            pos_hint: {'center_x': 0.5}
+            on_press: root.manager.current = 'character_selection'
+            background_color: general_black
+            color: text_gray
+
+<GameScreen>:
+    options_grid: options_grid_id
+    story_label: story_label_id
+
+    BoxLayout:
+        orientation: 'vertical'
+
+        BoxLayout:
+            size_hint_y: None
+            height: '48dp'
+            canvas.before:
+                Color:
+                    rgba: general_black
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            Label:
+                text: (app.character.replace('_', ' ').title() if app.character else '') + ' - ' + (app.difficulty.capitalize() if app.difficulty else '')
+                font_size: '18sp'
+            HoverButton:
+                text: 'Guardar'
+                size_hint_x: None
+                width: '100dp'
+                on_press: app.save_game()
+            HoverButton:
+                text: 'Historial'
+                size_hint_x: None
+                width: '100dp'
+                on_press: root.manager.current = 'history'
+            HoverButton:
+                text: 'Menú'
+                size_hint_x: None
+                width: '100dp'
+                on_press: root.manager.current = 'main_menu'
+
+        BoxLayout:
+            orientation: 'horizontal'
+
+            Image:
+                id: image_id
+                source: root.image_source
+                size_hint_x: 0.6
+                allow_stretch: True
+                keep_ratio: False
+
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                padding: 10
+                spacing: 10
+                Label:
+                    text: 'Estadísticas'
+                    font_size: '24sp'
+                    size_hint_y: None
+                    height: self.texture_size[1]
+
+                Label:
+                    text: 'Salud'
+                ProgressBar:
+                    max: 100
+                    value: root.health
+
+                Label:
+                    text: 'Reputación'
+                ProgressBar:
+                    max: 100
+                    value: root.reputation
+
+                Label:
+                    text: 'Recursos'
+                ProgressBar:
+                    max: 10
+                    value: root.resources
+
+                Label:
+                    text: 'Inventario'
+                ScrollView:
+                    Label:
+                        text: root.inventory_text
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+        BoxLayout:
+            orientation: 'vertical'
+            size_hint_y: 0.4
+            padding: 20
+            spacing: 10
+
+            ScrollView:
+                TypewriterLabel:
+                    id: story_label_id
+                    size_hint_y: None
+                    height: self.texture_size[1]
+                    text_size: self.width, None
+
+            GridLayout:
+                id: options_grid_id
+                cols: 2
+                spacing: 10
+                size_hint_y: None
+                height: '100dp'
+
+<HistoryScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 50
+        spacing: 20
+
+        Label:
+            text: 'Historial de Decisiones'
+            font_size: '36sp'
+            color: text_white
+            size_hint_y: None
+            height: self.texture_size[1]
+
+        ScrollView:
+            Label:
+                text: root.history_text
+                font_size: '16sp'
+                size_hint_y: None
+                height: self.texture_size[1]
+                text_size: self.width, None
+                padding: [10, 10]
+                color: text_gray
+
+        HoverButton:
+            text: 'Volver al Juego'
+            size_hint_y: None
+            height: '48dp'
+            on_press: root.manager.current = 'game'
+            background_color: jason_silver
+            color: jason_black
